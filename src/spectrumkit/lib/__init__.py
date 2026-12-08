@@ -10,6 +10,7 @@ the analysis modules.
 """
 
 __all__ = [
+    "auxiliary",
     "math",
     "preprocessing",
     "util",

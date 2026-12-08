@@ -135,7 +135,8 @@ class APTCurrent(AnalysisBase):
     respectively.
 
     The APTs must be attached to the trajectory as MDAnalysis auxiliary data named
-    ``"APT"`` (``u.trajectory.add_auxiliary("APT", reader)``), whose representative
+    ``"APT"`` (``u.trajectory.add_auxiliary("APT", reader)``, e.g. with
+    :class:`~spectrumkit.lib.auxiliary.PerAtomArrayReader`), whose representative
     value per frame is an array of shape ``(n_atoms, 3, 3)`` over all atoms of the
     universe, with ``Z[i, a, b]`` = :math:`\partial \mu_a / \partial r_{i,b}`.
 
@@ -244,7 +245,8 @@ class PolarizabilityCurrent(AnalysisBase):
     tensor and velocity of atom :math:`i`, respectively.
 
     The Raman tensors must be attached to the trajectory as MDAnalysis auxiliary data
-    named ``"Raman"`` (``u.trajectory.add_auxiliary("Raman", reader)``), whose
+    named ``"Raman"`` (``u.trajectory.add_auxiliary("Raman", reader)``, e.g. with
+    :class:`~spectrumkit.lib.auxiliary.PerAtomArrayReader`), whose
     representative value per frame is an array of shape ``(n_atoms, 3, 3, 3)`` over all
     atoms of the universe.
 

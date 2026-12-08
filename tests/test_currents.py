@@ -15,12 +15,10 @@ from numpy.testing import assert_allclose
 
 from spectrumkit.currents import APTCurrent, ChargeCurrent, PolarizabilityCurrent
 from spectrumkit.dielectricspectrum import Current, Polarization
+from spectrumkit.lib.auxiliary import PerAtomArrayReader
 
 sys.path.append(str(Path(__file__).parents[1]))
 from data import WATER_TPR_NPT, WATER_TRR_NPT
-
-sys.path.append(str(Path(__file__).parents[1] / "developer"))
-from apt_current_testdata import PerAtomArrayReader
 
 
 def _universe_with_aux(name: str, per_frame: np.ndarray) -> mda.Universe:
@@ -45,6 +43,36 @@ def _check_file(path: Path, analysis, data: np.ndarray, module_name: str) -> Non
     assert_allclose(saved[:, 0], analysis.results.t)
     assert_allclose(saved[:, 1:-1], data.reshape(n_frames, -1), rtol=1e-12, atol=1e-12)
     assert_allclose(saved[:, -1], analysis.results.V_tseries)
+
+
+@pytest.mark.parametrize("cls", [APTCurrent, PolarizabilityCurrent])
+def test_missing_auxiliary(cls):
+    """Running without the tensor auxiliary raises a helpful error."""
+    u = mda.Universe(WATER_TPR_NPT, WATER_TRR_NPT)
+    with pytest.raises(ValueError, match="add_auxiliary"):
+        cls(u.atoms).run()
+
+
+def test_per_atom_array_reader_alignment():
+    """Aux data at a finer time step gives each frame the coinciding step."""
+    u = mda.Universe(WATER_TPR_NPT, WATER_TRR_NPT)
+    n_frames, stride = u.trajectory.n_frames, 4
+    rng = np.random.default_rng(0)
+    data = rng.random((stride * (n_frames - 1) + 1, u.atoms.n_atoms, 3, 3))
+    u.trajectory.add_auxiliary(
+        "APT",
+        PerAtomArrayReader(
+            data, dt=u.trajectory.dt / stride, initial_time=u.trajectory[0].time
+        ),
+    )
+    for ts in u.trajectory:
+        assert_allclose(ts.aux.APT, data[stride * ts.frame])
+
+
+def test_per_atom_array_reader_rejects_1d():
+    """Per-atom data needs at least a step and an atom axis."""
+    with pytest.raises(ValueError, match="n_steps, n_atoms"):
+        PerAtomArrayReader(np.zeros(5), dt=1.0)
 
 
 class TestChargeCurrent:

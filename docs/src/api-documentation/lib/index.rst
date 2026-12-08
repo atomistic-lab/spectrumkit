@@ -10,6 +10,7 @@ Library functions
    :maxdepth: 4
    :caption: Library functions
 
+   auxiliary
    math
    preprocessing
    util

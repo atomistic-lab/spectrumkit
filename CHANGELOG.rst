@@ -11,6 +11,14 @@ The rules for spectrumkit's CHANGELOG file:
 
 .. inclusion-marker-changelog-start
 
+Unreleased
+----------
+
+- Add ``ChargeCurrent``, ``APTCurrent`` and ``PolarizabilityCurrent``.
+- Add ``lib.auxiliary.PerAtomArrayReader`` to attach per-atom tensors as
+  MDAnalysis auxiliary data.
+- Add an APT current tutorial for an i-PI water trimer.
+
 v0.1.1 (2026/11/10)
 -------------------
 

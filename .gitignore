@@ -16,4 +16,5 @@ report.xml
 _version.py
 
 examples/output
+examples/ipi_water_trimer/
 testdata

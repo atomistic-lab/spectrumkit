@@ -50,12 +50,16 @@ bibtex_bibfiles = ["./_static/refs.bib"]
 bibtex_default_style = "unsrt"
 bibtex_reference_style = "author_year"
 
+# The APT tutorial needs i-PI data that is not in git; only execute it if present.
+APT_DATA = ROOT / "examples/ipi_water_trimer"
+EXAMPLE_PATTERN = r"\.py" if APT_DATA.is_dir() else r"/(?!apt_current\.py$)[^/]+\.py$"
+
 sphinx_gallery_conf = {
     "copyfile_regex": r".*\.(tpr|trr|xtc)",
     # "default_thumb_file": (ROOT / "docs/static/logo.svg").absolute(),
     "example_extensions": {".py", ".sh"},
     "examples_dirs": ["../../examples"],
-    "filename_pattern": r"\.py",
+    "filename_pattern": EXAMPLE_PATTERN,
     "gallery_dirs": ["generated_examples"],
     "min_reported_time": 60,
     "prefer_full_module": ["spectrumkit"],
