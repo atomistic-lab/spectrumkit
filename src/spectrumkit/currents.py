@@ -32,6 +32,7 @@ def _save_tseries(
         unit=unit,
     )
 
+
 @render_docs
 class ChargeCurrent(AnalysisBase):
     r"""Charge current time series from md trajectory.
@@ -121,6 +122,7 @@ class ChargeCurrent(AnalysisBase):
             self.results.P_dot_total,
         )
 
+
 @render_docs
 class APTCurrent(AnalysisBase):
     r"""Current time series from md trajectory.
@@ -129,7 +131,8 @@ class APTCurrent(AnalysisBase):
     current of the atomgroup and the whole system.
 
     :math:`\mathbf{\dot{P}} = \sum_i Z_i \mathbf{v}_i`, where :math:`Z_i` and
-    :math:`\mathbf{v}_i` are the atomic polar tensor and velocity of atom :math:`i`, respectively.
+    :math:`\mathbf{v}_i` are the atomic polar tensor and velocity of atom :math:`i`,
+    respectively.
 
     The APTs must be attached to the trajectory as MDAnalysis auxiliary data named
     ``"APT"`` (``u.trajectory.add_auxiliary("APT", reader)``), whose representative
@@ -224,6 +227,7 @@ class APTCurrent(AnalysisBase):
             self.results.P_dot_total,
         )
 
+
 @render_docs
 class PolarizabilityCurrent(AnalysisBase):
     r"""Polarizability current time series from md trajectory.
@@ -231,8 +235,13 @@ class PolarizabilityCurrent(AnalysisBase):
     This module, given a molecular dynamics trajectory, produces a time series of the
     polarizability current of the atomgroup and the whole system.
 
-    :math:`\mathbf{\dot{\alpha_{\alpha, \beta}}} = \sum_i R_{i, \alpha \beta \gamma} \mathbf{v}_{i, \gamma}`, where :math:`R_{i, \alpha \beta \gamma}` and
-    :math:`{v}_{i, \gamma}` are the Raman tensor and velocity of atom :math:`i`, respectively.
+    .. math::
+
+        \mathbf{\dot{\alpha_{\alpha, \beta}}}
+        = \sum_i R_{i, \alpha \beta \gamma} \mathbf{v}_{i, \gamma},
+
+    where :math:`R_{i, \alpha \beta \gamma}` and :math:`{v}_{i, \gamma}` are the Raman
+    tensor and velocity of atom :math:`i`, respectively.
 
     The Raman tensors must be attached to the trajectory as MDAnalysis auxiliary data
     named ``"Raman"`` (``u.trajectory.add_auxiliary("Raman", reader)``), whose
@@ -328,4 +337,3 @@ class PolarizabilityCurrent(AnalysisBase):
             "Å³/ps",
             self.results.alpha_dot_total,
         )
-

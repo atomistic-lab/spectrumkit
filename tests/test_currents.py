@@ -17,9 +17,9 @@ from spectrumkit.currents import APTCurrent, ChargeCurrent, PolarizabilityCurren
 from spectrumkit.dielectricspectrum import Current, Polarization
 
 sys.path.append(str(Path(__file__).parents[1]))
-from data import EXAMPLES, WATER_TPR_NPT, WATER_TRR_NPT
+from data import WATER_TPR_NPT, WATER_TRR_NPT
 
-sys.path.append(str(EXAMPLES))
+sys.path.append(str(Path(__file__).parents[1] / "developer"))
 from apt_current_testdata import PerAtomArrayReader
 
 
@@ -30,9 +30,7 @@ def _universe_with_aux(name: str, per_frame: np.ndarray) -> mda.Universe:
     aux = np.broadcast_to(per_frame, (n_frames, *per_frame.shape))
     u.trajectory.add_auxiliary(
         name,
-        PerAtomArrayReader(
-            aux, dt=u.trajectory.dt, initial_time=u.trajectory[0].time
-        ),
+        PerAtomArrayReader(aux, dt=u.trajectory.dt, initial_time=u.trajectory[0].time),
     )
     return u
 

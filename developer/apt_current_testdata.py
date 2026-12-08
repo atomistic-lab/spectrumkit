@@ -7,7 +7,7 @@ per-atom arrays, :class:`PerAtomArrayReader`.
 Data: ``testdata/spectrumkit_test/data`` (i-PI NVT, 0.5 fs, 80001 steps). Positions are
 written every 4th step, velocities and BECs every step. Usage::
 
-    python examples/apt_current_testdata.py [path/to/data]
+    python developer/apt_current_testdata.py [path/to/data]
 """
 
 import sys
