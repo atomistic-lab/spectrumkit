@@ -191,6 +191,11 @@ class PolarizabilityCurrent(AnalysisBase):
     :math:`\mathbf{\dot{\alpha_{\alpha, \beta}}} = \sum_i R_{i, \alpha \beta \gamma} \mathbf{v}_{i, \gamma}`, where :math:`R_{i, \alpha \beta \gamma}` and
     :math:`{v}_{i, \gamma}` are the Raman tensor and velocity of atom :math:`i`, respectively.
 
+    The Raman tensors must be attached to the trajectory as MDAnalysis auxiliary data
+    named ``"Raman"`` (``u.trajectory.add_auxiliary("Raman", reader)``), whose
+    representative value per frame is an array of shape ``(n_atoms, 3, 3, 3)`` over all
+    atoms of the universe.
+
     Please read and cite Rinne paper...
 
     Parameters
@@ -231,6 +236,12 @@ class PolarizabilityCurrent(AnalysisBase):
         )
 
     def _prepare(self) -> None:
+        if "Raman" not in self._trajectory.aux_list:
+            raise ValueError(
+                "PolarizabilityCurrent needs the Raman tensors as auxiliary data named "
+                "'Raman' with shape (n_atoms, 3, 3, 3) per frame. Attach them with "
+                "`u.trajectory.add_auxiliary('Raman', aux_reader)`."
+            )
         self.dt = self._trajectory.dt * self.step
         # TODO(@hejamu): Abstract this away
         self.alpha_dot = np.zeros((self.n_frames, 3, 3))
@@ -239,13 +250,14 @@ class PolarizabilityCurrent(AnalysisBase):
 
     def _single_frame(self) -> None:
         self._obs.V = self._ts.volume
-        raman_tensor =  self.atomgroup.auxiliary_data["Raman"] 
-        self.alpha_dot[self._frame_index, :] = np.einsum('iabg,ig->iab',
-            raman_tensor, self.atomgroup.velocities
+        # Raman tensors of all atoms in the universe, R[i, a, b, g]
+        raman_tensor_all = np.asarray(self._ts.aux.Raman)
+        raman_tensor = raman_tensor_all[self.atomgroup.ix]
+        self.alpha_dot[self._frame_index] = np.einsum(
+            "iabg,ig->ab", raman_tensor, self.atomgroup.velocities
         )
-        raman_tensor_all = self._universe.atoms.auxiliary_data["Raman"]
-        self.alpha_dot_total[self._frame_index, :] = np.einsum('iabg,ig->iab',
-            raman_tensor_all, self._universe.atoms.velocities
+        self.alpha_dot_total[self._frame_index] = np.einsum(
+            "iabg,ig->ab", raman_tensor_all, self._universe.atoms.velocities
         )
         self.V[self._frame_index] = self._ts.volume
 
