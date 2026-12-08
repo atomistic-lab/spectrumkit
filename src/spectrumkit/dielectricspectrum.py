@@ -384,9 +384,14 @@ class DielectricSpectrum(AnalysisBase):
     containing the complex dielectric function as a function of the (linear, not radial
     - i.e., :math:`\nu` or :math:`f`, rather than :math:`\omega`) frequency, along with
     the associated standard deviations. The algorithm is based on the Fluctuation
-    Dissipation Relation: :math:`\chi(f) = -1/(3 V k_B T \varepsilon_0)
-    \mathcal{L}[\theta(t) \langle P(0) dP(t)/dt\rangle]`, where :math:`\mathcal{L}` is
-    the Laplace transformation.
+    Dissipation Relation:
+
+    .. math::
+
+        \chi(f) = -\frac{1}{3 V k_B T \varepsilon_0}
+        \mathcal{L}\left[\theta(t) \langle P(0) \, \dot{P}(t) \rangle\right],
+
+    where :math:`\mathcal{L}` is the Laplace transformation.
 
     .. note::
         The polarization time series is also saved, together with the volume of
@@ -567,8 +572,13 @@ class Polarization(AnalysisBase):
     total dipole moment of the atomgroup and the whole system. It repairs molecules that
     are broken across periodic boundaries by reassembling them before calculating the
     dipole moment. The dipole moment is calculated as
-    :math:`\mathbf{P} = \sum_i q_i \mathbf{r}_i`, where :math:`q_i` and
-    :math:`\mathbf{r}_i` are the charge and position of atom :math:`i`, respectively.
+
+    .. math::
+
+        \mathbf{P} = \sum_i q_i \mathbf{r}_i,
+
+    where :math:`q_i` and :math:`\mathbf{r}_i` are the charge and position of atom
+    :math:`i`, respectively.
 
     Please read and cite :footcite:p:`carlsonExploringAbsorptionSpectrum2020`.
 

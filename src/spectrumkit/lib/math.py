@@ -141,11 +141,19 @@ def powerspectrum_from_timeseries(t, timeseries):
     r"""Take a timeseries and calculate the power spectrum.
 
     The power spectrum is defined by
-    :math:`\int_{\infty}^{\infty} dt e^{2 \pi i \nu t} \langle f(0) f(t) \rangle
-    = \frac{1}{L_t} | f(\nu) |^2`
+
+    .. math::
+
+        \int_{-\infty}^{\infty} dt \, e^{2 \pi i \nu t} \langle f(0) f(t) \rangle
+        = \frac{1}{L_t} | f(\nu) |^2
+
     as defined in the SI of Carlson20a.
 
-    This function returns :math:`\frac{1}{L_t} | f(\nu) |^2`
+    This function returns
+
+    .. math::
+
+        \frac{1}{L_t} | f(\nu) |^2.
     """
     nu, fourier = FT(t, timeseries, True)
     f_nu_squared = np.abs(fourier) ** 2
@@ -161,7 +169,11 @@ def correlation_function(
     r"""Take a timeseries and calculate the autocorrelation function.
 
     The autocorrelation function is defined by
-    :math:`C(t) = \langle f(0) f(t) \rangle`
+
+    .. math::
+
+        C(t) = \langle f(0) f(t) \rangle
+
     as defined in the SI of Carlson20a.
 
     This function returns :math:`C(t)`.

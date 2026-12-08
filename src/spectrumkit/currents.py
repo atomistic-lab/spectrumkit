@@ -40,8 +40,12 @@ class ChargeCurrent(AnalysisBase):
     This module, given a molecular dynamics trajectory, produces a time series of the
     current of the atomgroup and the whole system.
 
-    :math:`\mathbf{\dot{P}} = \sum_i q_i \mathbf{v}_i`, where :math:`q_i` and
-    :math:`\mathbf{v}_i` are the charge and velocity of atom :math:`i`, respectively.
+    .. math::
+
+        \mathbf{\dot{P}} = \sum_i q_i \mathbf{v}_i,
+
+    where :math:`q_i` and :math:`\mathbf{v}_i` are the charge and velocity of atom
+    :math:`i`, respectively.
 
     Please read and cite Rinne paper...
 
@@ -130,15 +134,29 @@ class APTCurrent(AnalysisBase):
     This module, given a molecular dynamics trajectory, produces a time series of the
     current of the atomgroup and the whole system.
 
-    :math:`\mathbf{\dot{P}} = \sum_i Z_i \mathbf{v}_i`, where :math:`Z_i` and
-    :math:`\mathbf{v}_i` are the atomic polar tensor and velocity of atom :math:`i`,
-    respectively.
+    .. math::
+
+        \mathbf{\dot{P}} = \sum_i Z_i \mathbf{v}_i,
+
+    where :math:`Z_i` and :math:`\mathbf{v}_i` are the atomic polar tensor (APT) and
+    velocity of atom :math:`i`, respectively. The APT is the 3×3 tensor
+
+    .. math::
+
+        Z_{i,ab} = \frac{\partial \mu_a}{\partial r_{i,b}},
+
+    where :math:`\boldsymbol{\mu}` is the total dipole moment of the system,
+    :math:`\mathbf{r}_i` is the position of atom :math:`i`, and
+    :math:`a, b \in \{x, y, z\}` are Cartesian components. :math:`Z_i` is also known as
+    the Born effective charge tensor. For fixed point charges it reduces to
+    :math:`q_i` times the identity, which recovers
+    :class:`~spectrumkit.currents.ChargeCurrent`.
 
     The APTs must be attached to the trajectory as MDAnalysis auxiliary data named
     ``"APT"`` (``u.trajectory.add_auxiliary("APT", reader)``, e.g. with
     :class:`~spectrumkit.lib.auxiliary.PerAtomArrayReader`), whose representative
     value per frame is an array of shape ``(n_atoms, 3, 3)`` over all atoms of the
-    universe, with ``Z[i, a, b]`` = :math:`\partial \mu_a / \partial r_{i,b}`.
+    universe, where ``Z[i, a, b]`` holds :math:`Z_{i,ab}`.
 
     Please read and cite Rinne paper...
 
@@ -197,7 +215,8 @@ class APTCurrent(AnalysisBase):
 
     def _single_frame(self) -> None:
         self._obs.V = self._ts.volume
-        # APTs of all atoms in the universe, Z[i, a, b] = d mu_a / d r_{i, b}
+        # APTs of all atoms in the universe, Z[i, a, b] = d mu_a / d r_{i, b},
+        # with mu the total dipole moment of the system
         apt_all = np.asarray(self._ts.aux.APT)
         apt = apt_all[self.atomgroup.ix]
         self.P_dot[self._frame_index, :] = np.einsum(

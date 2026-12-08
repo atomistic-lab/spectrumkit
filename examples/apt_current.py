@@ -6,10 +6,23 @@ APT Current: IR spectrum of a water trimer
 Compute the polarization current of a water trimer from atomic polar tensors (APTs)
 and turn it into an infrared spectrum.
 
-With fixed point charges the current is :math:`\dot{\mathbf{P}} = \sum_i q_i
-\mathbf{v}_i` (see :ref:`howto-charge-current`). Polarizable models and machine-learned
-Born effective charges instead give a tensor :math:`Z_i(t)` for every atom and frame,
-with :math:`Z_{i,ab} = \partial \mu_a / \partial r_{i,b}`. The current is then
+With fixed point charges the current is
+
+.. math::
+
+    \dot{\mathbf{P}} = \sum_i q_i \mathbf{v}_i
+
+(see :ref:`howto-charge-current`). Polarizable models and machine-learned Born
+effective charges instead give a tensor :math:`Z_i(t)` for every atom and frame,
+
+.. math::
+
+    Z_{i,ab} = \frac{\partial \mu_a}{\partial r_{i,b}},
+
+where :math:`\boldsymbol{\mu}` is the total dipole moment of the system,
+:math:`\mathbf{r}_i` is the position of atom :math:`i`, and
+:math:`a, b \in \{x, y, z\}` are Cartesian components. For fixed point charges
+:math:`Z_i` reduces to :math:`q_i` times the identity. The current is then
 
 .. math::
 
@@ -150,9 +163,14 @@ print(f"P_dot shape: {J.shape}, max |P_dot| = {np.abs(J).max():.2f} e Å/ps")
 
 # %%
 #
-# The result equals the direct sum :math:`\sum_i Z_i \mathbf{v}_i` evaluated with
-# NumPy. The small deviation comes from MDAnalysis storing velocities in single
-# precision.
+# The result equals the direct sum
+#
+# .. math::
+#
+#     \sum_i Z_i \mathbf{v}_i
+#
+# evaluated with NumPy. The small deviation comes from MDAnalysis storing velocities
+# in single precision.
 
 J_ref = np.einsum("fiab,fib->fa", Z_full[::STRIDE], v_full[::STRIDE])
 print(f"max |J - J_numpy| = {np.abs(J - J_ref).max():.1e} e Å/ps")

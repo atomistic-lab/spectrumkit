@@ -6,8 +6,13 @@ Charge Current
 Compute the polarization current of a water system from fixed point charges.
 
 :class:`~spectrumkit.currents.ChargeCurrent` calculates the time derivative of the
-polarization, :math:`\dot{\mathbf{P}}(t) = \sum_i q_i \mathbf{v}_i(t)`, from the
-partial charges and velocities stored in the trajectory.
+polarization,
+
+.. math::
+
+    \dot{\mathbf{P}}(t) = \sum_i q_i \mathbf{v}_i(t),
+
+from the partial charges and velocities stored in the trajectory.
 """
 
 import matplotlib.pyplot as plt
