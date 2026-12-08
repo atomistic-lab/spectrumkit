@@ -5,10 +5,32 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Module for computing current time series from MD trajectories."""
 
+import logging
+import os
+
 import MDAnalysis as mda
 import numpy as np
 from maicos.core import AnalysisBase
-from maicos.lib.util import get_compound, render_docs
+from maicos.lib.util import PathLike, get_compound, render_docs
+
+from spectrumkit.lib.util import save_timeseries
+
+logger = logging.getLogger(__name__)
+
+
+def _save_tseries(
+    analysis: AnalysisBase, fname: str, label: str, unit: str, data: np.ndarray
+) -> None:
+    """Save ``data`` with the analysis' time axis ``t`` and volumes ``V_tseries``."""
+    save_timeseries(
+        analysis,
+        fname,
+        t=analysis.results.t,
+        data=data,
+        volume=analysis.results.V_tseries,
+        label=label,
+        unit=unit,
+    )
 
 @render_docs
 class ChargeCurrent(AnalysisBase):
@@ -46,7 +68,7 @@ class ChargeCurrent(AnalysisBase):
         pack: bool = False,
         concfreq: int = 0,
         jitter: float = 0.0,
-        output_prefix: str = "",
+        output_prefix: PathLike = "charge_current",
     ) -> None:
         self._locals = locals()
         wrap_compound = get_compound(atomgroup)
@@ -62,9 +84,7 @@ class ChargeCurrent(AnalysisBase):
         self.output_prefix = output_prefix
 
     def _prepare(self) -> None:
-        if len(self.output_prefix) > 0:
-            self.output_prefix += "_"
-
+        logger.info("Analysis of the charge current time series.")
         self.dt = self._trajectory.dt * self.step
         # TODO(@hejamu): Abstract this away
         self.P_dot = np.zeros((self.n_frames, 3))
@@ -82,15 +102,24 @@ class ChargeCurrent(AnalysisBase):
         self.V[self._frame_index] = self._ts.volume
 
     def _conclude(self) -> None:
+        self.results.t = np.arange(self.n_frames) * self.dt
         self.results.V = self.means.V
+        self.results.V_tseries = self.V
         self.results.P_dot = self.P_dot
         self.results.P_dot_total = self.P_dot_total
 
     @render_docs
     def save(self) -> None:
-        """${SAVE_METHOD_DESCRIPTION}"""  # noqa: D415
-        np.save(self.output_prefix + "P_dot_tseries.npy", self.results.P_dot)
-        np.save(self.output_prefix + "P_dot_total_tseries.npy", self.results.P_dot_total)
+        """${SAVE_METHOD_PREFIX_DESCRIPTION}"""  # noqa: D415
+        prefix = os.fspath(self.output_prefix)
+        _save_tseries(self, f"{prefix}_P_dot.dat", "Ṗ", "e Å/ps", self.results.P_dot)
+        _save_tseries(
+            self,
+            f"{prefix}_P_dot_total.dat",
+            "Ṗ_total",
+            "e Å/ps",
+            self.results.P_dot_total,
+        )
 
 @render_docs
 class APTCurrent(AnalysisBase):
@@ -133,6 +162,7 @@ class APTCurrent(AnalysisBase):
         pack: bool = False,
         concfreq: int = 0,
         jitter: float = 0.0,
+        output_prefix: PathLike = "apt_current",
     ) -> None:
         self._locals = locals()
         wrap_compound = get_compound(atomgroup)
@@ -145,8 +175,10 @@ class APTCurrent(AnalysisBase):
             wrap_compound=wrap_compound,
             jitter=jitter,
         )
+        self.output_prefix = output_prefix
 
     def _prepare(self) -> None:
+        logger.info("Analysis of the APT current time series.")
         if "APT" not in self._trajectory.aux_list:
             raise ValueError(
                 "APTCurrent needs the atomic polar tensors as auxiliary data named "
@@ -173,13 +205,24 @@ class APTCurrent(AnalysisBase):
         self.V[self._frame_index] = self._ts.volume
 
     def _conclude(self) -> None:
+        self.results.t = np.arange(self.n_frames) * self.dt
         self.results.V = self.means.V
+        self.results.V_tseries = self.V
         self.results.P_dot = self.P_dot
         self.results.P_dot_total = self.P_dot_total
 
     @render_docs
     def save(self) -> None:
-        """${SAVE_METHOD_DESCRIPTION}"""  # noqa: D415
+        """${SAVE_METHOD_PREFIX_DESCRIPTION}"""  # noqa: D415
+        prefix = os.fspath(self.output_prefix)
+        _save_tseries(self, f"{prefix}_P_dot.dat", "Ṗ", "e Å/ps", self.results.P_dot)
+        _save_tseries(
+            self,
+            f"{prefix}_P_dot_total.dat",
+            "Ṗ_total",
+            "e Å/ps",
+            self.results.P_dot_total,
+        )
 
 @render_docs
 class PolarizabilityCurrent(AnalysisBase):
@@ -222,6 +265,7 @@ class PolarizabilityCurrent(AnalysisBase):
         pack: bool = False,
         concfreq: int = 0,
         jitter: float = 0.0,
+        output_prefix: PathLike = "polarizability_current",
     ) -> None:
         self._locals = locals()
         wrap_compound = get_compound(atomgroup)
@@ -234,8 +278,10 @@ class PolarizabilityCurrent(AnalysisBase):
             wrap_compound=wrap_compound,
             jitter=jitter,
         )
+        self.output_prefix = output_prefix
 
     def _prepare(self) -> None:
+        logger.info("Analysis of the polarizability current time series.")
         if "Raman" not in self._trajectory.aux_list:
             raise ValueError(
                 "PolarizabilityCurrent needs the Raman tensors as auxiliary data named "
@@ -262,11 +308,24 @@ class PolarizabilityCurrent(AnalysisBase):
         self.V[self._frame_index] = self._ts.volume
 
     def _conclude(self) -> None:
+        self.results.t = np.arange(self.n_frames) * self.dt
         self.results.V = self.means.V
+        self.results.V_tseries = self.V
         self.results.alpha_dot = self.alpha_dot
         self.results.alpha_dot_total = self.alpha_dot_total
 
     @render_docs
     def save(self) -> None:
-        """${SAVE_METHOD_DESCRIPTION}"""  # noqa: D415
+        """${SAVE_METHOD_PREFIX_DESCRIPTION}"""  # noqa: D415
+        prefix = os.fspath(self.output_prefix)
+        _save_tseries(
+            self, f"{prefix}_alpha_dot.dat", "α̇", "Å³/ps", self.results.alpha_dot
+        )
+        _save_tseries(
+            self,
+            f"{prefix}_alpha_dot_total.dat",
+            "α̇_total",
+            "Å³/ps",
+            self.results.alpha_dot_total,
+        )
 

@@ -6,13 +6,14 @@
 """Module for computing dielectric spectra for bulk systems."""
 
 import logging
-from pathlib import Path
+import os
 
 import MDAnalysis as mda
 import numpy as np
 import scipy.constants
 from maicos.core import AnalysisBase
 from maicos.lib.util import (
+    PathLike,
     charge_neutral,
     citation_reminder,
     get_compound,
@@ -25,7 +26,7 @@ from spectrumkit.lib.math import (
     kramers_kronig,
     powerspectrum_from_timeseries,
 )
-from spectrumkit.lib.util import bin
+from spectrumkit.lib.util import bin, save_timeseries
 
 logger = logging.getLogger(__name__)
 
@@ -120,7 +121,7 @@ def calculate_spectrum_from_dipole(
 
     # Loop over segments
     for s in range(segs):
-        logging.info(f"\rSegment {s + 1} of {segs}")
+        logger.debug(f"Segment {s + 1} of {segs}")
         ss = 0 + 0j
 
         # Loop over x, y, z
@@ -176,8 +177,8 @@ def calculate_spectrum_from_dipole(
         "dsusc": dsusc,
     }
 
-    logging.info(f"Length of segments:    {seglen} frames, {seglen * dt:.0f} ps")
-    logging.info(f"Frequency spacing:    ~ {segs / (n_frames * dt):.5f} THz")
+    logger.info(f"Length of segments:    {seglen} frames, {seglen * dt:.0f} ps")
+    logger.info(f"Frequency spacing:    ~ {segs / (n_frames * dt):.5f} THz")
 
     # Bin data if there are too many points
     if not nobin and seglen > bins:
@@ -194,10 +195,10 @@ def calculate_spectrum_from_dipole(
         results["susc_binned"] = bin(susc, bin_indices)
         results["dsusc_binned"] = bin(dsusc, bin_indices)
 
-        logging.info(f"Binning data above datapoint {binafter} in log-spaced bins")
-        logging.info(f"Binned data consists of {len(susc)} datapoints")
+        logger.info(f"Binning data above datapoint {binafter} in log-spaced bins")
+        logger.info(f"Binned data consists of {len(results['susc_binned'])} datapoints")
     else:
-        logging.info(f"Not binning data: there are {len(susc)} datapoints")
+        logger.info(f"Not binning data: there are {len(susc)} datapoints")
 
     return results
 
@@ -290,7 +291,7 @@ def calculate_spectrum_from_current(
 
     # Loop over segments
     for s in range(segs):
-        logging.info(f"\rSegment {s + 1} of {segs}")
+        logger.debug(f"Segment {s + 1} of {segs}")
         ss = 0 + 0j
 
         # Loop over x, y, z
@@ -348,8 +349,8 @@ def calculate_spectrum_from_current(
         "dsusc": dsusc,
     }
 
-    logging.info(f"Length of segments:    {seglen} frames, {seglen * dt:.0f} ps")
-    logging.info(f"Frequency spacing:    ~ {segs / (n_frames * dt):.5f} THz")
+    logger.info(f"Length of segments:    {seglen} frames, {seglen * dt:.0f} ps")
+    logger.info(f"Frequency spacing:    ~ {segs / (n_frames * dt):.5f} THz")
 
     # Bin data if there are too many points
     if not nobin and seglen > bins:
@@ -366,10 +367,10 @@ def calculate_spectrum_from_current(
         results["susc_binned"] = bin(susc, bin_indices)
         results["dsusc_binned"] = bin(dsusc, bin_indices)
 
-        logging.info(f"Binning data above datapoint {binafter} in log-spaced bins")
-        logging.info(f"Binned data consists of {len(susc)} datapoints")
+        logger.info(f"Binning data above datapoint {binafter} in log-spaced bins")
+        logger.info(f"Binned data consists of {len(results['susc_binned'])} datapoints")
     else:
-        logging.info(f"Not binning data: there are {len(susc)} datapoints")
+        logger.info(f"Not binning data: there are {len(susc)} datapoints")
 
     return results
 
@@ -379,7 +380,7 @@ def calculate_spectrum_from_current(
 class DielectricSpectrum(AnalysisBase):
     r"""Linear dielectric spectrum.
 
-    This module, given a molecular dynamics trajectory, produces a `.txt` file
+    This module, given a molecular dynamics trajectory, produces a `.dat` file
     containing the complex dielectric function as a function of the (linear, not radial
     - i.e., :math:`\nu` or :math:`f`, rather than :math:`\omega`) frequency, along with
     the associated standard deviations. The algorithm is based on the Fluctuation
@@ -388,7 +389,8 @@ class DielectricSpectrum(AnalysisBase):
     the Laplace transformation.
 
     .. note::
-        The polarization time series and the average system volume are also saved.
+        The polarization time series is also saved, together with the volume of
+        each frame.
 
     Please read and cite :footcite:p:`carlsonExploringAbsorptionSpectrum2020`.
 
@@ -435,7 +437,7 @@ class DielectricSpectrum(AnalysisBase):
         pack: bool = True,
         concfreq: int = 0,
         temperature: float = 300,
-        output_prefix: str = "",
+        output_prefix: PathLike = "dielectric_spectrum",
         segs: int = 20,
         df: float | None = None,
         bins: int = 200,
@@ -463,28 +465,27 @@ class DielectricSpectrum(AnalysisBase):
         self.nobin = nobin
 
     def _prepare(self) -> None:
-        logging.info("Analysis of the linear dielectric spectrum.")
+        logger.info("Analysis of the linear dielectric spectrum.")
         # Print the Shane Carlson citation
-        logging.info(citation_reminder("10.1021/acs.jpca.0c04063"))
-
-        if len(self.output_prefix) > 0:
-            self.output_prefix += "_"
+        logger.info(citation_reminder("10.1021/acs.jpca.0c04063"))
 
         self.dt = self._trajectory.dt * self.step
-        self.V = 0
+        self.V = np.zeros(self.n_frames)
         self.P = np.zeros((self.n_frames, 3))
 
     def _single_frame(self) -> None:
-        self.V += self._ts.volume
+        self.V[self._frame_index] = self._ts.volume
         self.P[self._frame_index, :] = np.dot(
             self.atomgroup.charges, self.atomgroup.positions
         )
 
     def _conclude(self) -> None:
-        self.results.V = self.V / self._index
+        self.results.V = self.V.mean()
+        self.results.V_tseries = self.V
         self.results.P = self.P
+        self.results.P_t = np.arange(self.n_frames) * self.dt
 
-        logging.info("Calculating susceptibility and errors...")
+        logger.info("Calculating susceptibility and errors...")
 
         # Calculate spectrum using the decoupled function
         spectrum_results = calculate_spectrum_from_dipole(
@@ -515,17 +516,21 @@ class DielectricSpectrum(AnalysisBase):
 
     @render_docs
     def save(self) -> None:
-        """${SAVE_METHOD_DESCRIPTION}"""  # noqa: D415
-        np.save(self.output_prefix + "tseries.npy", self.results.t)
+        """${SAVE_METHOD_PREFIX_DESCRIPTION}"""  # noqa: D415
+        prefix = os.fspath(self.output_prefix)
 
-        with Path(self.output_prefix + "V.txt").open(mode="w") as Vfile:
-            Vfile.write(str(self.results.V))
+        save_timeseries(
+            self,
+            f"{prefix}_P.dat",
+            t=self.results.P_t,
+            data=self.results.P,
+            volume=self.results.V_tseries,
+            label="P",
+            unit="e Å",
+        )
 
-        np.save(self.output_prefix + "P_tseries.npy", self.results.P)
-
-        suscfilename = "{}{}".format(self.output_prefix, "susc.dat")
         self.savetxt(
-            suscfilename,
+            f"{prefix}_susc.dat",
             np.transpose(
                 [
                     self.results.nu,
@@ -538,12 +543,9 @@ class DielectricSpectrum(AnalysisBase):
             columns=["ν [THz]", "real(χ)", " Δ real(χ)", "imag(χ)", "Δ imag(χ)"],
         )
 
-        logging.info("Susceptibility data saved as {suscfilename}")
-
-        if not (self.nobin or self.seglen <= self.bins):
-            suscfilename = "{}{}".format(self.output_prefix, "susc_binned.dat")
+        if "nu_binned" in self.results:
             self.savetxt(
-                suscfilename,
+                f"{prefix}_susc_binned.dat",
                 np.transpose(
                     [
                         self.results.nu_binned,
@@ -555,8 +557,6 @@ class DielectricSpectrum(AnalysisBase):
                 ),
                 columns=["ν [THz]", "real(χ)", " Δ real(χ)", "imag(χ)", "Δ imag(χ)"],
             )
-
-            logging.info("Binned susceptibility data saved as {suscfilename}")
 
 
 @render_docs
@@ -596,6 +596,7 @@ class Polarization(AnalysisBase):
         pack: bool = False,
         concfreq: int = 0,
         jitter: float = 0.0,
+        output_prefix: PathLike = "polarization",
     ) -> None:
         self._locals = locals()
         wrap_compound = get_compound(atomgroup)
@@ -608,38 +609,47 @@ class Polarization(AnalysisBase):
             wrap_compound=wrap_compound,
             jitter=jitter,
         )
+        self.output_prefix = output_prefix
 
     def _prepare(self) -> None:
+        logger.info("Analysis of the polarization time series.")
         self.dt = self._trajectory.dt * self.step
-        self._obs.V = 0
         # TODO(@hejamu): Abstract this away
         self.P = np.zeros((self.n_frames, 3))
         self.P_total = np.zeros((self.n_frames, 3))
         self.V = np.zeros(self.n_frames)
 
     def _single_frame(self) -> None:
-        self._obs.V += self._ts.volume
+        self._obs.V = self._ts.volume
         self.P[self._frame_index, :] = np.dot(
             self.atomgroup.charges, self.atomgroup.positions
         )
         self.P_total[self._frame_index, :] = np.dot(
-            self._ts.atoms.charges, self._ts.atoms.positions
+            self._universe.atoms.charges, self._universe.atoms.positions
         )
         self.V[self._frame_index] = self._ts.volume
 
     def _conclude(self) -> None:
-        self.results.V = self.mean.V
+        self.results.t = np.arange(self.n_frames) * self.dt
+        self.results.V = self.means.V
+        self.results.V_tseries = self.V
         self.results.P = self.P
         self.results.P_total = self.P_total
 
     @render_docs
     def save(self) -> None:
-        """${SAVE_METHOD_DESCRIPTION}"""  # noqa: D415
-        # TODO(@hejamu): how to save both P and P_total?
-        np.save(self.output_prefix + "tseries.npy", self.results.t)
-
-        with Path(self.output_prefix + "V.txt").open(mode="w") as Vfile:
-            Vfile.write(str(self.results.V))
+        """${SAVE_METHOD_PREFIX_DESCRIPTION}"""  # noqa: D415
+        prefix = os.fspath(self.output_prefix)
+        for name, data in [("P", self.results.P), ("P_total", self.results.P_total)]:
+            save_timeseries(
+                self,
+                f"{prefix}_{name}.dat",
+                t=self.results.t,
+                data=data,
+                volume=self.results.V_tseries,
+                label=name,
+                unit="e Å",
+            )
 
 
 @render_docs
@@ -678,6 +688,7 @@ class Current(AnalysisBase):
         pack: bool = False,
         concfreq: int = 0,
         jitter: float = 0.0,
+        output_prefix: PathLike = "current",
     ) -> None:
         self._locals = locals()
         wrap_compound = get_compound(atomgroup)
@@ -690,34 +701,47 @@ class Current(AnalysisBase):
             wrap_compound=wrap_compound,
             jitter=jitter,
         )
+        self.output_prefix = output_prefix
 
     def _prepare(self) -> None:
+        logger.info("Analysis of the current time series.")
         self.dt = self._trajectory.dt * self.step
-        self._obs.V = 0
         # TODO(@hejamu): Abstract this away
         self.J = np.zeros((self.n_frames, 3))
         self.J_total = np.zeros((self.n_frames, 3))
         self.V = np.zeros(self.n_frames)
 
     def _single_frame(self) -> None:
-        self._obs.V += self._ts.volume
+        self._obs.V = self._ts.volume
         self.J[self._frame_index, :] = np.dot(
             self.atomgroup.charges, self.atomgroup.velocities
         )
         self.J_total[self._frame_index, :] = np.dot(
-            self._ts.atoms.charges, self._ts.atoms.velocities
+            self._universe.atoms.charges, self._universe.atoms.velocities
         )
         self.V[self._frame_index] = self._ts.volume
 
     def _conclude(self) -> None:
-        self.results.V = self.mean.V
+        self.results.t = np.arange(self.n_frames) * self.dt
+        self.results.V = self.means.V
+        self.results.V_tseries = self.V
         self.results.J = self.J
         self.results.J_total = self.J_total
 
     @render_docs
     def save(self) -> None:
-        """${SAVE_METHOD_DESCRIPTION}"""  # noqa: D415
-        np.save(self.output_prefix + "tseries.npy", self.results.t)
+        """${SAVE_METHOD_PREFIX_DESCRIPTION}"""  # noqa: D415
+        prefix = os.fspath(self.output_prefix)
+        for name, data in [("J", self.results.J), ("J_total", self.results.J_total)]:
+            save_timeseries(
+                self,
+                f"{prefix}_{name}.dat",
+                t=self.results.t,
+                data=data,
+                volume=self.results.V_tseries,
+                label=name,
+                unit="e Å/ps",
+            )
 
 
 @render_docs

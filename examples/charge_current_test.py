@@ -12,7 +12,8 @@ u = mda.Universe(here / "water.tpr", here / "water.trr")
 
 outdir = here / "output"
 outdir.mkdir(exist_ok=True)
-# save() writes <output_prefix>_P_dot_tseries.npy and <output_prefix>_P_dot_total_tseries.npy
+# save() writes <output_prefix>_P_dot.dat and <output_prefix>_P_dot_total.dat
+# with columns t, P_dot_x, P_dot_y, P_dot_z, V
 cc = ChargeCurrent(u.atoms, output_prefix=str(outdir / "water")).run()
 cc.save()
 
@@ -31,7 +32,10 @@ np.testing.assert_allclose(P_dot, P_dot_total)
 
 # the saved time series must round-trip
 for name, ref in [("P_dot", P_dot), ("P_dot_total", P_dot_total)]:
-    path = outdir / f"water_{name}_tseries.npy"
-    np.testing.assert_array_equal(np.load(path), ref)
+    path = outdir / f"water_{name}.dat"
+    data = np.loadtxt(path)
+    np.testing.assert_allclose(data[:, 0], cc.results.t)
+    np.testing.assert_allclose(data[:, 1:4], ref, rtol=1e-12, atol=1e-12)
+    np.testing.assert_allclose(data[:, 4], cc.results.V_tseries)
     print(f"wrote {path}")
 print("OK")

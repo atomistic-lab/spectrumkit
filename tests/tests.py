@@ -35,30 +35,43 @@ class TestDielectricSpectrum:
         ds = DielectricSpectrum(ag)
         ds.run()
         ds.save()
-        with Path("susc.dat").open():
-            pass
-        with Path("P_tseries.npy").open():
-            pass
-        with Path("tseries.npy").open():
-            pass
-        with Path("V.txt").open():
-            pass
+        assert sorted(p.name for p in tmp_path.iterdir()) == [
+            "dielectric_spectrum_P.dat",
+            "dielectric_spectrum_susc.dat",
+        ]
 
     def test_output_name_prefix(self, ag, monkeypatch, tmp_path):
-        """Test output name with custom prefix."""
+        """Test output name with custom prefix; a rerun must not change it."""
+        monkeypatch.chdir(tmp_path)
+
+        ds = DielectricSpectrum(ag, output_prefix="foo")
+        ds.run()
+        ds.run()
+        ds.save()
+        assert sorted(p.name for p in tmp_path.iterdir()) == [
+            "foo_P.dat",
+            "foo_susc.dat",
+        ]
+
+    def test_save_content(self, ag, monkeypatch, tmp_path):
+        """Saved files round-trip and carry the MAICoS header."""
         monkeypatch.chdir(tmp_path)
 
         ds = DielectricSpectrum(ag, output_prefix="foo")
         ds.run()
         ds.save()
-        with Path("foo_susc.dat").open():
-            pass
-        with Path("foo_P_tseries.npy").open():
-            pass
-        with Path("foo_tseries.npy").open():
-            pass
-        with Path("foo_V.txt").open():
-            pass
+
+        assert "DielectricSpectrum" in Path("foo_P.dat").read_text(encoding="utf8")
+        P = np.loadtxt("foo_P.dat")
+        assert P.shape == (ds.n_frames, 5)
+        assert_allclose(P[:, 0], np.arange(ds.n_frames) * ds.dt)
+        assert_allclose(P[:, 1:4], ds.results.P, rtol=1e-12, atol=1e-12)
+        assert_allclose(P[:, 4].mean(), ds.results.V)
+
+        susc = np.loadtxt("foo_susc.dat")
+        assert_allclose(susc[:, 0], ds.results.nu)
+        assert_allclose(susc[:, 1] + 1j * susc[:, 3], ds.results.susc)
+        assert_allclose(susc[:, 2] + 1j * susc[:, 4], ds.results.dsusc)
 
     def test_output_name_binned(self, ag, monkeypatch, tmp_path):
         """Test output name of binned data."""
@@ -71,16 +84,11 @@ class TestDielectricSpectrum:
         ds = DielectricSpectrum(ag, bins=5, binafter=0, segs=5)
         ds.run()
         ds.save()
-        with Path("susc.dat").open():
-            pass
-        with Path("susc_binned.dat").open():
-            pass
-        with Path("P_tseries.npy").open():
-            pass
-        with Path("tseries.npy").open():
-            pass
-        with Path("V.txt").open():
-            pass
+        assert sorted(p.name for p in tmp_path.iterdir()) == [
+            "dielectric_spectrum_P.dat",
+            "dielectric_spectrum_susc.dat",
+            "dielectric_spectrum_susc_binned.dat",
+        ]
 
     def test_output(self, ag, monkeypatch, tmp_path):
         """Test output values by comparing with magic numbers."""
@@ -89,12 +97,12 @@ class TestDielectricSpectrum:
         ds = DielectricSpectrum(ag)
         ds.run()
 
-        V = 1559814.4
+        V = 1559814.4 / ds.n_frames
         nu = [0.0, 0.5, 1.0]
         susc = [2.7 + 0.0j, 4.3 + 5.660148j, 2.7 + 5.6j]
         dsusc = [0.5 + 0.0j, 0.7 + 0.765955j, 0.5 + 0.9j]
 
-        assert_allclose(ds.V, V, rtol=1e-1)
+        assert_allclose(ds.results.V, V, rtol=1e-1)
         assert_allclose(ds.results.nu, nu, rtol=1)
         assert_allclose(ds.results.susc, susc, rtol=1e-1)
         assert_allclose(ds.results.dsusc, dsusc, rtol=1e-1)
