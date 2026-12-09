@@ -16,7 +16,7 @@ Unreleased
 Philip Loche, Henrik Stooß
 
 - Add a Zenodo badge, a DOI in ``CITATION.cff`` and citation instructions to
-  the README and the documentation
+  the README and the documentation (#30)
 - Add a ``CITATION.cff`` file for GitHub's citation button and Zenodo
 
 v0.1.1 (2026/11/10)
