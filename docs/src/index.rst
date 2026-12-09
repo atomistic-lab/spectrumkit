@@ -47,6 +47,13 @@ The :ref:`userdoc-concepts-explanations` section discusses key topics and concep
 fairly high level and provides explanations to expand your knowledge of Spectrumkit. It
 requires at least basic to intermediate knowledge of Spectrumkit.
 
+Citing Spectrumkit
+------------------
+
+.. include:: ../../README.rst
+   :start-after: inclusion-readme-cite-start
+   :end-before: inclusion-readme-cite-end
+
 .. toctree::
 
     get-started/index

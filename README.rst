@@ -1,7 +1,7 @@
 Spectrumkit
 ===========
 
-|tests| |codecov| |docs-stable| |docs-latest| |mdanalysis|
+|tests| |codecov| |docs-stable| |docs-latest| |mdanalysis| |zenodo|
 
 .. inclusion-readme-intro-start
 
@@ -67,6 +67,36 @@ Currently, Spectrumkit supports the following analysis modules (alphabetically):
 
 .. inclusion-marker-modules-end
 
+Reference
+=========
+
+.. inclusion-readme-cite-start
+
+If you use Spectrumkit for your work, please cite it via its `Zenodo`_ record. The DOI
+`10.5281/zenodo.20309559`_ always resolves to the latest release; to refer to the exact
+version you used, cite that release's DOI as listed on Zenodo.
+
+.. code-block:: bibtex
+
+    @software{spectrumkit,
+       title = {spectrumkit},
+       author = {Stooß, Henrik
+          and Loche, Philip
+          and Fischer, Kira
+          and Schömig, Richard
+          and Stärk, Philipp
+          and Schlaich, Alexander},
+       publisher = {Zenodo},
+       year = {2026},
+       doi = {10.5281/zenodo.20309559},
+       url = {https://doi.org/10.5281/zenodo.20309559},
+    }
+
+.. _`Zenodo`: https://doi.org/10.5281/zenodo.20309559
+.. _`10.5281/zenodo.20309559`: https://doi.org/10.5281/zenodo.20309559
+
+.. inclusion-readme-cite-end
+
 Contributors
 ============
 
@@ -90,6 +120,10 @@ Thanks to all contributors who make **Spectrumkit** possible:
 .. |docs-latest| image:: https://img.shields.io/badge/📒_Documentation-latest-yellow.svg
    :alt: Documentation of latest unreleased version
    :target: `latest documentation`_
+
+.. |zenodo| image:: https://zenodo.org/badge/DOI/10.5281/zenodo.20309559.svg
+   :alt: Zenodo DOI
+   :target: https://doi.org/10.5281/zenodo.20309559
 
 .. |mdanalysis| image:: https://img.shields.io/badge/powered%20by-MDAnalysis-orange.svg?logoWidth=16&logo=data:image/x-icon;base64,AAABAAEAEBAAAAEAIAAoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJD+XwCY/fEAkf3uAJf97wGT/a+HfHaoiIWE7n9/f+6Hh4fvgICAjwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACT/yYAlP//AJ///wCg//8JjvOchXly1oaGhv+Ghob/j4+P/39/f3IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJH8aQCY/8wAkv2kfY+elJ6al/yVlZX7iIiI8H9/f7h/f38UAAAAAAAAAAAAAAAAAAAAAAAAAAB/f38egYF/noqAebF8gYaagnx3oFpUUtZpaWr/WFhY8zo6OmT///8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAn46Ojv+Hh4b/jouJ/4iGhfcAAADnAAAA/wAAAP8AAADIAAAAAwCj/zIAnf2VAJD/PAAAAAAAAAAAAAAAAICAgNGHh4f/gICA/4SEhP+Xl5f/AwMD/wAAAP8AAAD/AAAA/wAAAB8Aov9/ALr//wCS/Z0AAAAAAAAAAAAAAACBgYGOjo6O/4mJif+Pj4//iYmJ/wAAAOAAAAD+AAAA/wAAAP8AAABhAP7+FgCi/38Axf4fAAAAAAAAAAAAAAAAiIiID4GBgYKCgoKogoB+fYSEgZhgYGDZXl5e/m9vb/9ISEjpEBAQxw8AAFQAAAAAAAAANQAAADcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjo6Mb5iYmP+cnJz/jY2N95CQkO4pKSn/AAAA7gAAAP0AAAD7AAAAhgAAAAEAAAAAAAAAAACL/gsAkv2uAJX/QQAAAAB9fX3egoKC/4CAgP+NjY3/c3Nz+wAAAP8AAAD/AAAA/wAAAPUAAAAcAAAAAAAAAAAAnP4NAJL9rgCR/0YAAAAAfX19w4ODg/98fHz/i4uL/4qKivwAAAD/AAAA/wAAAP8AAAD1AAAAGwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALGxsVyqqqr/mpqa/6mpqf9KSUn/AAAA5QAAAPkAAAD5AAAAhQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADkUFBSuZ2dn/3V1df8uLi7bAAAATgBGfyQAAAA2AAAAMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0AAADoAAAA/wAAAP8AAAD/AAAAWgC3/2AAnv3eAJ/+dgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9AAAA/wAAAP8AAAD/AAAA/wAKDzEAnP3WAKn//wCS/OgAf/8MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIQAAANwAAADtAAAA7QAAAMAAABUMAJn9gwCe/e0Aj/2LAP//AQAAAAAAAAAA
     :alt: Powered by MDAnalysis
