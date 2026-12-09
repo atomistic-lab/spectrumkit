@@ -3,25 +3,30 @@ message: "If you use spectrumkit in your work, please cite it as below."
 type: software
 title: spectrumkit
 abstract: Dielectric spectra from molecular dynamics simulations.
+# Author order: Henrik Stooß, Philip Loche, then all other authors
+# alphabetically by family name, Alexander Schlaich last. Insert new authors at
+# their alphabetical position; keep in sync with AUTHORS.rst and the BibTeX entry in README.rst.
 authors:
-  - family-names: Fischer
-    given-names: Kira
+  - family-names: Stooß
+    given-names: Henrik
+    orcid: "https://orcid.org/0000-0001-5450-267X"
   - family-names: Loche
     given-names: Philip
     orcid: "https://orcid.org/0000-0002-9112-0010"
-  - family-names: Schlaich
-    given-names: Alexander
-    orcid: "https://orcid.org/0000-0002-4250-363X"
+  - family-names: Fischer
+    given-names: Kira
   - family-names: Schömig
     given-names: Richard
     orcid: "https://orcid.org/0009-0000-0144-279X"
   - family-names: Stärk
     given-names: Philipp
     orcid: "https://orcid.org/0000-0003-2321-5517"
-  - family-names: Stooß
-    given-names: Henrik
-    orcid: "https://orcid.org/0000-0001-5450-267X"
+  - family-names: Schlaich
+    given-names: Alexander
+    orcid: "https://orcid.org/0000-0002-4250-363X"
+doi: 10.5281/zenodo.20309559
 repository-code: "https://github.com/atomistic-lab/spectrumkit"
+url: "https://atomistic-lab.github.io/spectrumkit"
 license: GPL-3.0-or-later
 keywords:
   - molecular dynamics
